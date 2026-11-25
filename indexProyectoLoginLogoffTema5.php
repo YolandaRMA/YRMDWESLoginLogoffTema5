@@ -77,11 +77,18 @@ if ($idioma === 'pt') {
             <span><?php echo $textoIdioma; ?></span>
 
             <!-- Cada enlace permite seleccionar un idioma y guardarlo en la cookie. -->
-            <a href="?idioma=es" title="Español">
+            <!-- La clase idioma-seleccionado destaca visualmente la bandera activa. -->
+            <a href="?idioma=es"
+               title="Español"
+               class="<?php echo $idioma === 'es' ? 'idioma-seleccionado' : ''; ?>"
+               aria-current="<?php echo $idioma === 'es' ? 'true' : 'false'; ?>">
                 <img src="webroot/images/banderaEspana.svg" alt="Español">
             </a>
 
-            <a href="?idioma=pt" title="Português">
+            <a href="?idioma=pt"
+               title="Português"
+               class="<?php echo $idioma === 'pt' ? 'idioma-seleccionado' : ''; ?>"
+               aria-current="<?php echo $idioma === 'pt' ? 'true' : 'false'; ?>">
                 <img src="webroot/images/banderaPortugal.svg" alt="Português">
             </a>
 

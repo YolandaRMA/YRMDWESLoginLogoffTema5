@@ -54,6 +54,20 @@ header h1 {
     font-weight: 600;
     letter-spacing: 1px;
 }
+
+/* Destaca la bandera correspondiente al idioma seleccionado */
+.selector-idioma a.idioma-seleccionado {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    background-color: #ffffff;
+    border: 2px solid #c58f9e;
+    border-radius: 10px;
+    transform: scale(1.12);
+    box-shadow: 0 0 8px rgba(197, 143, 158, 0.45);
+}
+
 main {
     width: 90%;
     max-width: 1100px;
