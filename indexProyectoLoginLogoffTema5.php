@@ -1,4 +1,3 @@
-
 <?php
 /**
  * @author: Yolanda Rodríguez Moreno
@@ -6,23 +5,42 @@
  * Proyecto Login Logoff Tema 5.
  */
 
-// Se comprueba si se ha seleccionado un idioma.
-// Se admiten únicamente los idiomas español y portugués.
-if (isset($_REQUEST['idioma']) && in_array($_REQUEST['idioma'], ['es', 'pt'])) {
+// Se comprueba si existe la cookie que almacena el idioma de la aplicación.
+// Si todavía no existe o contiene un idioma no admitido,
+// se inicializa con español como idioma por defecto.
+if (!isset($_COOKIE['cookieIdioma']) ||
+        !in_array($_COOKIE['cookieIdioma'], ['es', 'pt'], true)) {
 
     // Se crea una cookie llamada cookieIdioma para guardar el idioma elegido.
-    // setcookie() recibe el nombre, el valor y el tiempo de duración de la cookie.
+    // setcookie() recibe el nombre, el valor, la fecha de expiración
+    // y la ruta desde la que estará disponible la cookie.
     // En este caso, se conserva durante 30 días.
+    setcookie('cookieIdioma', 'es', time() + (30 * 24 * 60 * 60), '/');
+
+    // Al crear una cookie, su nuevo valor no está disponible en $_COOKIE
+    // hasta que el navegador realiza una nueva petición al servidor.
+    // Por este motivo, se recarga la página antes de continuar.
+    header("Location: " . $_SERVER['PHP_SELF']);
+    exit();
+}
+
+// Se comprueba si se ha seleccionado un idioma.
+// Se admiten únicamente los idiomas español y portugués.
+// Solo se modifica la cookie cuando el idioma seleccionado
+// es diferente del que ya se encuentra almacenado.
+if (isset($_REQUEST['idioma']) &&
+        in_array($_REQUEST['idioma'], ['es', 'pt'], true) &&
+        $_COOKIE['cookieIdioma'] !== $_REQUEST['idioma']) {
+
+    // Se actualiza la cookie con el nuevo idioma seleccionado.
     setcookie('cookieIdioma', $_REQUEST['idioma'], time() + (30 * 24 * 60 * 60), '/');
 
-    // Se actualiza también la variable para mostrar inmediatamente el idioma elegido.
-    $idioma = $_REQUEST['idioma'];
-
-} else {
-
-    // Se recupera el idioma almacenado en la cookie.
-    // Si todavía no existe, se establece español por defecto.
-    $idioma = $_COOKIE['cookieIdioma'] ?? 'es';
+    // Se recarga la página para poder trabajar directamente
+    // con el nuevo valor de $_COOKIE['cookieIdioma'].
+    // De esta forma, no es necesario utilizar una variable auxiliar
+    // para almacenar el idioma ni mantener dos valores diferentes.
+    header("Location: " . $_SERVER['PHP_SELF']);
+    exit();
 }
 
 // Se comprueba si se ha pulsado el botón para acceder al login.
@@ -33,7 +51,9 @@ if (isset($_REQUEST['login'])) {
 }
 
 // Se preparan los textos que se mostrarán según el idioma seleccionado.
-if ($idioma === 'pt') {
+// Se consulta directamente el valor de la cookie, ya que después
+// de la redirección contiene el idioma actualizado.
+if ($_COOKIE['cookieIdioma'] === 'pt') {
     $tituloPagina = "Início público";
     $textoBotonLogin = "Iniciar sessão";
     $textoHome = "Início";
@@ -51,7 +71,7 @@ if ($idioma === 'pt') {
 ?>
 
 <!DOCTYPE html>
-<html lang="<?php echo $idioma; ?>">
+<html lang="<?php echo $_COOKIE['cookieIdioma']; ?>">
 
 <head>
     <meta charset="UTF-8">
@@ -78,17 +98,18 @@ if ($idioma === 'pt') {
 
             <!-- Cada enlace permite seleccionar un idioma y guardarlo en la cookie. -->
             <!-- La clase idioma-seleccionado destaca visualmente la bandera activa. -->
+            <!-- Se consulta directamente la cookie para identificar el idioma seleccionado. -->
             <a href="?idioma=es"
                title="Español"
-               class="<?php echo $idioma === 'es' ? 'idioma-seleccionado' : ''; ?>"
-               aria-current="<?php echo $idioma === 'es' ? 'true' : 'false'; ?>">
+               class="<?php echo $_COOKIE['cookieIdioma'] === 'es' ? 'idioma-seleccionado' : ''; ?>"
+               aria-current="<?php echo $_COOKIE['cookieIdioma'] === 'es' ? 'true' : 'false'; ?>">
                 <img src="webroot/images/banderaEspana.svg" alt="Español">
             </a>
 
             <a href="?idioma=pt"
                title="Português"
-               class="<?php echo $idioma === 'pt' ? 'idioma-seleccionado' : ''; ?>"
-               aria-current="<?php echo $idioma === 'pt' ? 'true' : 'false'; ?>">
+               class="<?php echo $_COOKIE['cookieIdioma'] === 'pt' ? 'idioma-seleccionado' : ''; ?>"
+               aria-current="<?php echo $_COOKIE['cookieIdioma'] === 'pt' ? 'true' : 'false'; ?>">
                 <img src="webroot/images/banderaPortugal.svg" alt="Português">
             </a>
 
